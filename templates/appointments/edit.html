@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Appointment - Hospital Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb glass-container p-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-white">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('appointments.list_appointments') }}" class="text-white">Appointments</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('appointments.appointment_detail', id=appointment.id) }}" class="text-white">Appointment #{{ appointment.id }}</a></li>
+        <li class="breadcrumb-item active text-white">Edit</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="form-glass">
+            <h2 class="text-white mb-4">Edit Appointment #{{ appointment.id }}</h2>
+            
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="patient_id" class="form-label">Patient *</label>
+                            <select class="form-control" id="patient_id" name="patient_id" required>
+                                {% for patient in patients %}
+                                    <option value="{{ patient.id }}" {{ 'selected' if appointment.patient_id == patient.id }}>
+                                    {{ patient.display_name }} (Age: {{ patient.age }})
+                                </option>
+                                {% endfor %}
+                    <div class="mb-3">
+                        <label for="patient" class="form-label">Patient</label>
+                        <input type="text" class="form-control" id="patient" name="patient" value="{{ appointment.patient.display_name }}" readonly>
+                    </div>
+                        <div class="mb-3">
+                            <label for="doctor_id" class="form-label">Doctor *</label>
+                            <select class="form-control" id="doctor_id" name="doctor_id" required>
+                                {% for doctor in doctors %}
+                                    <option value="{{ doctor.id }}" {{ 'selected' if appointment.doctor_id == doctor.id }}>
+                                        {{ doctor.name }} - {{ doctor.specialization or 'General' }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="appointment_date" class="form-label">Appointment Date *</label>
+                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" 
+                                   value="{{ appointment.appointment_datetime.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="appointment_time" class="form-label">Appointment Time *</label>
+                            <input type="time" class="form-control" id="appointment_time" name="appointment_time" 
+                                   value="{{ appointment.appointment_datetime.strftime('%H:%M') }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="scheduled" {{ 'selected' if appointment.status == 'scheduled' }}>Scheduled</option>
+                                <option value="completed" {{ 'selected' if appointment.status == 'completed' }}>Completed</option>
+                                <option value="cancelled" {{ 'selected' if appointment.status == 'cancelled' }}>Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="4">{{ appointment.notes or '' }}</textarea>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('appointments.appointment_detail', id=appointment.id) }}" class="btn-glass">Cancel</a>
+                    <button type="submit" class="btn-primary">Update Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

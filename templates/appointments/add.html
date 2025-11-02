@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Appointment - Hospital Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb glass-container p-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-white">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('appointments.list_appointments') }}" class="text-white">Appointments</a></li>
+        <li class="breadcrumb-item active text-white">Schedule Appointment</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="form-glass">
+            {% if not current_user.is_admin() %}
+                <h4 class="text-white">Access denied</h4>
+                <p class="text-white">Only administrators can schedule appointments.</p>
+            {% else %}
+            <h2 class="text-white mb-4">Schedule New Appointment</h2>
+            
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="patient_id" class="form-label">Patient *</label>
+                            <select class="form-control" id="patient_id" name="patient_id" required>
+                                <option value="">Select Patient</option>
+                                {% for patient in patients %}
+                                    <option value="{{ patient.id }}" {{ 'selected' if selected_patient_id == patient.id }}>
+                                        {{ patient.display_name }} (Age: {{ patient.age }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="doctor_id" class="form-label">Doctor *</label>
+                            <select class="form-control" id="doctor_id" name="doctor_id" required>
+                                <option value="">Select Doctor</option>
+                                {% for doctor in doctors %}
+                                    <option value="{{ doctor.id }}" {{ 'selected' if selected_doctor_id == doctor.id }}>
+                                        {{ doctor.name }} - {{ doctor.specialization or 'General' }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="appointment_date" class="form-label">Appointment Date *</label>
+                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="appointment_time" class="form-label">Appointment Time *</label>
+                            <input type="time" class="form-control" id="appointment_time" name="appointment_time" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="scheduled">Scheduled</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="4" placeholder="Additional notes about the appointment..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('appointments.list_appointments') }}" class="btn-glass">Cancel</a>
+                    <button type="submit" class="btn-primary">Schedule Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+            <script>
+            // Set minimum date to today
+            document.getElementById('appointment_date').min = new Date().toISOString().split('T')[0];
+            </script>
+            {% endif %}
+// Set minimum date to today
+document.getElementById('appointment_date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

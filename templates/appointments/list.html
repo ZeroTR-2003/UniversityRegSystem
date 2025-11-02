@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Appointments - Hospital Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb glass-container p-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-white">Dashboard</a></li>
+        <li class="breadcrumb-item active text-white">Appointments</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="text-white">Appointment Management</h1>
+            <div>
+                <a href="{{ url_for('appointments.export_csv') }}" class="btn-glass me-2">📥 Export CSV</a>
+                {% if current_user.is_admin() %}
+                    <a href="{{ url_for('appointments.add_appointment') }}" class="btn-primary">🗓️ Schedule Appointment</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="glass-card">
+            <h5 class="text-white mb-3">Filter Appointments</h5>
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="doctor_id" class="form-label">Doctor</label>
+                    <select name="doctor_id" class="form-control">
+                        <option value="">All Doctors</option>
+                        {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}" {{ 'selected' if selected_doctor == doctor.id }}>
+                                {{ doctor.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="status" class="form-label">Status</label>
+                    <select name="status" class="form-control">
+                        <option value="">All Status</option>
+                        <option value="scheduled" {{ 'selected' if status_filter == 'scheduled' }}>Scheduled</option>
+                        <option value="completed" {{ 'selected' if status_filter == 'completed' }}>Completed</option>
+                        <option value="cancelled" {{ 'selected' if status_filter == 'cancelled' }}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="date_from" class="form-label">From Date</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from or '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="date_to" class="form-label">To Date</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to or '' }}">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn-primary me-2">Filter</button>
+                    <a href="{{ url_for('appointments.list_appointments') }}" class="btn-glass">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments Table -->
+<div class="row">
+    <div class="col">
+        <div class="glass-card">
+            {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-glass">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment.appointment_datetime.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('patients.patient_profile', id=appointment.patient.id) }}" class="text-white">
+                                            {{ appointment.patient.display_name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('doctors.doctor_detail', id=appointment.doctor.id) }}" class="text-white">
+                                        {{ appointment.doctor.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if appointment.status == 'completed' else 'primary' if appointment.status == 'scheduled' else 'secondary' }}">
+                                        {{ appointment.status.title() }}
+                                    </span>
+                                </td>
+                                <td>{{ appointment.notes[:30] + '...' if appointment.notes and appointment.notes|length > 30 else appointment.notes or 'No notes' }}</td>
+                                <td>
+                                    <a href="{{ url_for('appointments.appointment_detail', id=appointment.id) }}" class="btn btn-sm btn-primary me-1">🔍 View</a>
+                                    {% if current_user.is_admin() %}
+                                        <a href="{{ url_for('appointments.edit_appointment', id=appointment.id) }}" class="btn btn-sm btn-glass me-1">✏️ Edit</a>
+                                    {% endif %}
+                                    {% if current_user.is_admin() %}
+                                        <form method="POST" action="{{ url_for('appointments.delete_appointment', id=appointment.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this appointment?')">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <p class="text-white">No appointments found.</p>
+                    <a href="{{ url_for('appointments.add_appointment') }}" class="btn-primary">Schedule First Appointment</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

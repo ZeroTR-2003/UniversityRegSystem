@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Calendar - Hospital Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb glass-container p-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-white">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('appointments.list_appointments') }}" class="text-white">Appointments</a></li>
+        <li class="breadcrumb-item active text-white">Calendar</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="text-white">Appointment Calendar</h1>
+            <a href="{{ url_for('appointments.add_appointment') }}" class="btn-primary">Schedule Appointment</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="glass-card">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Legend -->
+<div class="row mt-3">
+    <div class="col">
+        <div class="glass-card">
+            <h5 class="text-white mb-3">Legend</h5>
+            <div class="d-flex flex-wrap gap-3">
+                <div class="d-flex align-items-center">
+                    <div style="width: 20px; height: 20px; background-color: #007bff; border-radius: 3px; margin-right: 8px;"></div>
+                    <span class="text-white">Scheduled</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div style="width: 20px; height: 20px; background-color: #28a745; border-radius: 3px; margin-right: 8px;"></div>
+                    <span class="text-white">Completed</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div style="width: 20px; height: 20px; background-color: #6c757d; border-radius: 3px; margin-right: 8px;"></div>
+                    <span class="text-white">Cancelled</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: '{{ url_for("appointments.api_appointments") }}',
+        eventClick: function(info) {
+            if (info.event.url) {
+                window.location.href = info.event.url;
+                info.jsEvent.preventDefault();
+            }
+        },
+        height: 'auto',
+        eventDisplay: 'block',
+        dayMaxEvents: 3,
+        moreLinkClick: 'popover'
+    });
+    calendar.render();
+});
+</script>
+{% endblock %}

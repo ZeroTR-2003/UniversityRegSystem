@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hospital Management System{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb glass-container p-3">
+        <li class="breadcrumb-item active text-white">Dashboard</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="text-white">Dashboard Overview</h1>
+        <p class="text-white">Welcome to the Hospital Management System</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <h3 class="text-white">{{ total_patients }}</h3>
+            <p class="text-white mb-0">Total Patients</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <h3 class="text-white">{{ total_doctors }}</h3>
+            <p class="text-white mb-0">Total Doctors</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <h3 class="text-white">{{ total_appointments }}</h3>
+            <p class="text-white mb-0">Total Appointments</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center">
+            <h3 class="text-white">{{ recent_appointments|length }}</h3>
+            <p class="text-white mb-0">Recent Appointments</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="glass-card">
+            <h4 class="text-white mb-3">Quick Actions</h4>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('patients.add_patient') }}" class="btn-glass">Add Patient</a>
+                <a href="{{ url_for('doctors.add_doctor') }}" class="btn-glass">Add Doctor</a>
+                <a href="{{ url_for('appointments.add_appointment') }}" class="btn-glass">Schedule Appointment</a>
+                <a href="{{ url_for('appointments.calendar') }}" class="btn-glass">View Calendar</a>
+                <a href="{{ url_for('appointments.export_csv') }}" class="btn-glass">Export Data</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Appointments -->
+<div class="row">
+    <div class="col">
+        <div class="glass-card">
+            <h4 class="text-white mb-3">Recent Appointments</h4>
+            {% if recent_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-glass">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in recent_appointments %}
+                            <tr>
+                                <td>{{ appointment.appointment_datetime.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ appointment.patient.display_name }}</td>
+                                <td>{{ appointment.doctor.name }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if appointment.status == 'completed' else 'primary' if appointment.status == 'scheduled' else 'secondary' }}">
+                                        {{ appointment.status.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-white">No recent appointments found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
